@@ -64,3 +64,25 @@ test 仓已在云端跑通单入口预发与同分支正式（runs 41832775456�
 - request-base 的 prerelease-publish.yml 已由官方 npm trust github CLI 添加，返回 ID 67700897-8566-4aef-a3ed-f4432b647447，repo done-coding/done-coding-request，权限含 createPackage；完整八条回读仍进行中。
 - 当前阻塞：官方 trust CLI 批次在 request-base 的 release-publish.yml 写入前等待正常 2FA；Chrome 实际前台标题为 npm | Security Key。已提示用户完成安全密钥/通行密钥验证；未用恢复码，未把浏览器等待视为成功。CLI 后续仍按先查后补和回读执行。
 - 批次尚未收口；npm 管理认证与远端发布验证不能由本地构建替代。当前未发布任何新版本；后续仅允许 alpha，正式包需明确授权。
+
+
+## 最终结果与批次收口（2026-11-05）
+
+本节为最终状态；上文目标、执行过程与当时的阻塞原样保留。其中“本地分支”“未 push”“未完成信任登记”“未发布”“远端未验证”及“正式发布尚待授权”均为阶段性记录，不再表示当前状态。
+
+ⓐ 事实来源：2026-11-05 核验时的 npm 回读与 git 回读；另以本地 git 日志、远端跟踪分支、成员包清单及工作流文件交叉核对。PR #4 已合并（32e6208），master / prerelease / release 均在 957961c；fetch 后 origin 跟踪分支一致。
+ⓑ GitHub Actions runs 41840534411、41841245775 均成功；四个 @done-coding/request-* 包已在 npm 发布，latest 为 1.3.1，alpha 为 1.3.1-alpha.0。run 结果来自发布当时的核验。
+ⓒ 实际发布工作流为 .github/workflows/oidc-release.yml。可信发布者由用户登记并经实发验证；正式发布由用户自行合入，属于用户授权。此前 CLI 等待 2FA、八条信任计划及旧工作流信任的过程记录不再构成当前阻塞，不推断或补造新的信任 ID。
+ⓓ 实施结果以 PR #4 的 32e6208 和发布提交 957961c 为交付依据；早期 218c1c0 仅作历史实施记录。未遗留本批功能待办，无需回池。本次只进行治理文档与快照收口，不发版。
+
+### 本次快照替换与历史落点
+
+- docs/TECH_SNAPSHOT.md：去除 Lerna 仅在本地分支及远端 OIDC MR 实发未验证的旧说明；安装、测试与构建的阶段性结果改为指向本记录，不在当前快照手写易变测试数量。
+- docs/governance/SNAPSHOT.md：发布配置从本地改造更新为已合并、可信发布者已登记且预发与正式实发验证通过，具体版本、run 与提交以本记录为准。
+- docs/governance/modules/request/SNAPSHOT.md：去除本地分支、成员包仍为旧版及未推送/未实发的旧说明，保留当前配置与行为；本批测试数量及发布版本转由本记录承载。
+- 被替换的快照原文固定保存在 git 957961c 的上述路径；既有过程保留在本文件前文，前批历史仍在 docs/governance/archive/t8el29-release-template-alignment/PROGRESS.md。业务与 UX 快照、指令文档没有本批过期发布事实，保持不变。
+- 批次从 docs/governance/schedule/o5mvzb-npm-oidc-publishing/ 移到 docs/governance/archive/o5mvzb-npm-oidc-publishing/，归档仅保留 PROGRESS.md；清单由 dc-harness 生成，快照与归档同一笔提交。
+
+### 收口检查（2026-11-05）
+
+dc-harness lists、dc-harness check 通过。本批只改文档，未重跑构建和测试。
