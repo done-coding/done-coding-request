@@ -12,8 +12,9 @@
 
 | 命令 | 脚本                                                                                                                    |
 | ---- | ----------------------------------------------------------------------------------------------------------------------- |
+| 全量 | `pnpm check`（Lint + 构建 + 测试，CI 同此）                                                                             |
 | 测试 | `pnpm test`（全部包）；单个包 `pnpm -F <包名> test --run`；只跑相对远端 master 改到的包及依赖它的包 `pnpm test:changed` |
-| Lint | —（无脚本；根配置提供 ESLint）                                                                                          |
+| Lint | `pnpm lint`（ESLint 与 Prettier 检查代码文件）                                                                          |
 | 构建 | `pnpm -r build`                                                                                                         |
 | 清理 | `pnpm -r clean`                                                                                                         |
 

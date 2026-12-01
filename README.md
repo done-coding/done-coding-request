@@ -19,6 +19,7 @@
 - `tests/`：三个适配器共用的错误测试矩阵。
 - `docs/governance/`：领域表、领域快照、需求池与批次；[request 领域快照](docs/governance/modules/request/SNAPSHOT.md) 写行为细节。
 - `docs/decisions/`：决策记录。
+- `.github/workflows/check.yml`：推送到 master 与合并请求时跑 `pnpm check`，只改 Markdown 的提交跳过。
 - `.github/workflows/oidc-release.yml`：发布工作流。
 - pnpm workspace 管依赖，Lerna 管版本与发布。
 
@@ -27,6 +28,8 @@
 - 包管理器只用 pnpm（`preinstall` 拦截其他客户端）；`packageManager` 未锁定版本。
 - Node 版本要求见根 `package.json` 的 `engines`（>=18）。
 - `pnpm install`：安装依赖。
+- `pnpm check`：全量检查，依次跑 `pnpm lint`、`pnpm -r build`、`pnpm test`；CI 跑的也是它。
+- `pnpm lint`：用 ESLint 与 Prettier 检查代码文件（不含 Markdown）。
 - `pnpm test`：跑四个包的测试（非监听模式）。
 - `pnpm -F <包名> test --run`：跑单个包的测试；包内 `test` 脚本默认是监听模式。
 - `pnpm test:changed`：只跑相对远端 master 改到的包及依赖它们的包。

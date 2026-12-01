@@ -12,7 +12,9 @@
     "postinstall": "prettier --write ./pnpm-lock.yaml",
     "log": "conventional-changelog -p angular -i CHANGELOG.md -s --release-count 0",
     "test": "pnpm -r test --run",
-    "test:changed": "pnpm --filter \"...[origin/master]\" test --run"
+    "test:changed": "pnpm --filter \"...[origin/master]\" test --run",
+    "lint": "eslint \"**/*.{ts,js,cjs,mjs,vue,jsx,tsx}\" && prettier --check \"**/*.{ts,js,cjs,mjs,vue,jsx,tsx}\"",
+    "check": "pnpm lint && pnpm -r build && pnpm test"
   },
   "repository": {
     "type": "git",

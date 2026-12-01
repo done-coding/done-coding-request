@@ -132,6 +132,11 @@
 ## 运行
 
 - 验证：`pnpm test`（四个包的测试都跑，需先有 base 的构建产物）。
+- 全量：`pnpm check`（ESLint、Prettier、构建、测试）。
+- CI：`.github/workflows/check.yml` 在推送到 master 与合并请求时按锁文件安装后跑 `pnpm check`；只改 Markdown 时不触发。
+- CI 另打印随包发布依赖的许可证（`pnpm licenses list --prod`），这一步失败不影响结果。
+- CI 用 Node 22。
+- CI 用 pnpm `10.33.0`，与发布工作流一致。
 - 测试用 Vitest；Axios、ofetch 用 MSW 模拟服务；uni 用 mock-uni-env 与 jsdom 模拟 `uni.request`。
 - 测试只用本机模拟传输，不连真实网关、设备或宿主应用。
 - base 的标准解析器另由 Axios 套件经公开入口测试（`packages/axios/src/__tests__/response-parser.spec.ts`）。
