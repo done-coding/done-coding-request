@@ -18,7 +18,7 @@
 - 非成功 HTTP 可按标准失败包体解析，默认关闭，配置一行开启。
 - `beforeError` 可改写错误、决定是否提示，或返回 `{ reload: true }` 重新请求；没有其他自动重试。
 - 缓存由调用方注入读写方法，本包只负责何时读、何时写。
-- `request(apiConfig, true)` 打印请求前、错误处理、重发等阶段的日志。
+- `request(apiConfig, true)` 打印请求前、错误处理、重发等阶段的日志；调试开关以 `DEBUG` 传给 `issue`。
 
 ### 导出
 
@@ -136,4 +136,4 @@ const options = {
 
 ### 许可证
 
-MIT
+MIT，见包内 `LICENSE`。

@@ -93,7 +93,7 @@ export const createRequest = <S>({
     issue: ({ TIMEOUT, DEBUG: debug, url, ...otherConfig }) => {
       const requestOptions: FetchOptions = {
         timeout: TIMEOUT,
-        ..._omit(otherConfig, ["BASE_PATH"]),
+        ..._omit(otherConfig, ["BASE_PATH", "debug"]),
       };
       /** 请求开始时间 */
       const requestTimeStart = Date.now();
