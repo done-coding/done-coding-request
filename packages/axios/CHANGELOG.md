@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.3.2](https://github.com/done-coding/done-coding-request/compare/@done-coding/request-axios@1.3.1...@done-coding/request-axios@1.3.2) (2026-12-01)
+
+### Bug Fixes
+
+- **request:** 调试开关在适配器里生效，不再传给底层请求库；补 MIT 许可证文件 ([#6](https://github.com/done-coding/done-coding-request/issues/6)) ([14330aa](https://github.com/done-coding/done-coding-request/commit/14330aa1c44299e8092b0ed9bc94583f8975b9e4))
+
 ## [1.3.1](https://github.com/done-coding/done-coding-request/compare/@done-coding/request-axios@1.3.0...@done-coding/request-axios@1.3.1) (2026-11-04)
 
 **Note:** Version bump only for package @done-coding/request-axios
