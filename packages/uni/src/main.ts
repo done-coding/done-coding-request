@@ -48,7 +48,7 @@ export const createRequest = <S>({
       const configInit: UniNamespace.RequestOptions = {
         url,
         timeout: TIMEOUT,
-        ..._omit(otherConfig, ["BASE_PATH"]),
+        ..._omit(otherConfig, ["BASE_PATH", "debug"]),
       };
 
       let config: typeof configInit;

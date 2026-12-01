@@ -74,7 +74,7 @@ export const createRequest = <S>({
     issue: ({ TIMEOUT, DEBUG: debug, ...otherConfig }) => {
       return instance({
         timeout: TIMEOUT,
-        ..._omit(otherConfig, ["BASE_PATH"]),
+        ..._omit(otherConfig, ["BASE_PATH", "debug"]),
       })
         .then((res) =>
           dispatchBusinessResult(

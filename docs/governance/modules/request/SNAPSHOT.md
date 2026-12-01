@@ -95,7 +95,9 @@
 ### 调试
 
 - `request` 的第二个参数 `debug` 为 true 时，用 `console` 打印阶段日志，阶段名见 `packages/base/src/debug.ts`。
-- 目前只打印 base 里的阶段（发请求前、处理错误、重发、最终拒绝）；适配器里的网络阶段日志不打印，因为适配器读的是 `DEBUG`，base 传的是 `debug`。
+- base 打印发请求前、处理错误、重发、最终拒绝等阶段；适配器另打印网络阶段（网络成功、业务成功或失败、分发出错、网络出错）。
+- 调试开关以 `DEBUG` 传给 `issue`，同时保留小写 `debug`；见 `docs/decisions/0007-debug-flag-in-issue-config.md`。
+- 三个适配器都不把调试开关交给底层请求库，`beforeRequest` 收到的配置里也没有。
 - 日志里的错误对象去掉 `cause`。
 
 ### 不做什么
@@ -115,9 +117,10 @@
 - 各包的 `src/__tests__/` 放本包测试；`tests/` 放三个适配器共用的错误矩阵。
 - `tests/default-error-contract.ts`：未开启标准解析时的错误矩阵。
 - `tests/standard-error-contract.ts`：开启标准解析时的错误矩阵。
+- `tests/debug-contract.ts`：调试开关的矩阵（打印网络阶段日志、不传给底层请求库）。
 - 各包根的 `index.html` 是本地调试宿主（`pnpm -F <包名> serve`，uni 不支持），不随包发布。
 - 构建：Vite 产出 ESM（`es/`）与 CJS（`lib/`），vite-plugin-dts 合并产出类型（`types/`）。
-- 发布内容只有 `es`、`lib`、`types`；`sideEffects` 为 `[]`。
+- 发布内容是 `es`、`lib`、`types` 与包目录下的 `LICENSE`（MIT）；`sideEffects` 为 `[]`。
 - base 运行时依赖：lodash.assign、lodash.curry、lodash.omit。
 - 适配器运行时依赖：base、lodash.get、lodash.omit。
 - Axios 适配器对等依赖 axios `^1.6.7`。

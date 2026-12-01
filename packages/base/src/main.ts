@@ -134,6 +134,8 @@ export class Request<C extends ApiConfigBase, R> {
       ...(otherXApiConfig as C),
       BASE_PATH: this.basePath,
       TIMEOUT: this.timeout,
+      DEBUG: debug,
+      // 兼容：自定义 issue 以前只能读到小写 debug，继续传；适配器两者都不交给底层请求库
       debug,
     };
 

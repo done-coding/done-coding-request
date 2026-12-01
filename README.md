@@ -21,6 +21,7 @@
 - `docs/decisions/`：决策记录。
 - `.github/workflows/check.yml`：推送到 master 与合并请求时跑 `pnpm check`，只改 Markdown 的提交跳过。
 - `.github/workflows/oidc-release.yml`：发布工作流。
+- `LICENSE`：MIT 许可证；四个包目录各有一份，随包发布。
 - pnpm workspace 管依赖，Lerna 管版本与发布。
 
 ## 运行
