@@ -10,7 +10,7 @@
 - 非成功 HTTP 可按标准失败包体解析，默认关闭，配置一行开启。
 - `beforeError` 可改写错误、决定是否提示，或返回 `{ reload: true }` 重新请求；没有其他自动重试。
 - 缓存由调用方注入读写方法。
-- `request(apiConfig, true)` 打印请求前、错误处理、重发等阶段的日志。
+- `request(apiConfig, true)` 打印请求前、网络、错误处理、重发等阶段的日志；调试开关不会传给底层请求库。
 - 重导出 `@done-coding/request-base` 的全部导出（错误类、`InnerErrorCode`、`getErrorFromResponse` 等）。
 
 ### 接口
@@ -154,4 +154,4 @@ createRequest<{ code: number; message: string; data: any }>({
 
 ### 许可证
 
-MIT
+MIT，见包内 `LICENSE`。
