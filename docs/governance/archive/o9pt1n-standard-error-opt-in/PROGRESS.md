@@ -3,7 +3,7 @@ id: o9pt1n
 title: R-OPTIN 标准错误解析显式开启
 modules: [request]
 created: 2026-10-29
-source: 用户任务 R-OPTIN / r7op3n / blueprint W1-R
+source: 用户任务 R-OPTIN / r7op3n / 跨仓路线 W1-R
 after: ""
 ---
 
@@ -13,7 +13,7 @@ after: ""
 
 ## 目标与来源
 
-需求 r7op3n 已入池后下发本批（新文件尚未跟踪，以普通文件移动，唯一正文不复制）。依据为兼容性报告 `~/Documents/code/blueprint/reviews/2026-10-29-request-1.3-downstream-compat.md`、路线 `~/Documents/code/blueprint/snapshot/cross-repo-route.md` 波一 W1-R / 波三发布阻塞、决策 `~/Documents/code/blueprint/decisions/0018-resource-spec-v0-trial.md` ⓒ 及其试验稿末尾修订。本仓 W1-R 归档为 `docs/governance/archive/w1r0rk-standard-error/PROGRESS.md`。
+需求 r7op3n 已入池后下发本批（新文件尚未跟踪，以普通文件移动，唯一正文不复制）。依据为跨仓的下游兼容性报告（2026-10-29，request 1.3）、跨仓路线波一 W1-R / 波三发布阻塞、跨仓的决策记录 0018 ⓒ 及其试验稿末尾修订。本仓 W1-R 归档为 `docs/governance/archive/w1r0rk-standard-error/PROGRESS.md`。
 
 初始实测：master / 57f4b05，git status 为空；Node v22.22.2、pnpm 10.33.2。读取 fb7514b 的旧实现，确认默认解析器、空 statusText 兜底和 cause 可选三处回归。复用本仓 createHttpError、错误类、已装 Vitest / Axios / ofetch，不引入外部代码或依赖，属现有抽象修复，免造轮子检索。
 

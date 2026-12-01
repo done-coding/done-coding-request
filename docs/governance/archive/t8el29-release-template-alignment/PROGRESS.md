@@ -3,7 +3,7 @@ id: t8el29
 title: R-REL 发布流程对齐 monorepo 模板
 modules: [request]
 created: 2026-10-29
-source: 用户任务 R-REL / r8el29 / blueprint 跨仓路线 request 发布阻塞记录
+source: 用户任务 R-REL / r8el29 / 跨仓路线 request 发布阻塞记录
 after: ""
 ---
 
@@ -13,7 +13,7 @@ after: ""
 
 ## 目标与授权
 
-来源为本目录需求 r8el29、[blueprint 跨仓路线](~/Documents/code/blueprint/snapshot/cross-repo-route.md) 的 request 发布阻塞记录及本会话用户任务 R-REL（2026-10-29）。路线无 R-REL 独立条目，本任务是直接授权；基准原文为 [monorepo 碎片](~/Documents/code/done-coding/done-coding-template-hub/.done-coding/generator/assemble/fragments/monorepo/)。
+来源为本目录需求 r8el29、跨仓路线的 request 发布阻塞记录及本会话用户任务 R-REL（2026-10-29）。路线无 R-REL 独立条目，本任务是直接授权；基准原文为上游模板仓的 monorepo 装配碎片。
 
 验收：工作流与 .npmrc 原样；lerna/workspace 以模板为准；gitignore 只增；逐文件 diff、JSON 解析、四包集合不变；版本与依赖、源码、锁文件不变；说明手动发布前置及版本预测；治理和指令闸、格式检查通过。提交后才算交付，随后归档。不 push、不发版、不建分支、不改 remote、不安装依赖、不修改其他仓与全局配置。
 
@@ -118,32 +118,32 @@ after: ""
 
 ```
 
-改前 `pnpm -r ls --depth -1`，退出 0（仅把家目录规范化为 `~`）：
+改前 `pnpm -r ls --depth -1`，退出 0（仅把仓根绝对路径写成 `.`）：
 
 ```text
-@done-coding/request@0.0.0 ~/Documents/code/done-coding/done-coding-request (PRIVATE)
+@done-coding/request@0.0.0 . (PRIVATE)
 
-@done-coding/request-axios@1.2.3 ~/Documents/code/done-coding/done-coding-request/packages/axios
+@done-coding/request-axios@1.2.3 packages/axios
 
-@done-coding/request-base@1.2.3 ~/Documents/code/done-coding/done-coding-request/packages/base
+@done-coding/request-base@1.2.3 packages/base
 
-@done-coding/request-ofetch@1.2.3 ~/Documents/code/done-coding/done-coding-request/packages/ofetch
+@done-coding/request-ofetch@1.2.3 packages/ofetch
 
-@done-coding/request-uni@1.2.3 ~/Documents/code/done-coding/done-coding-request/packages/uni
+@done-coding/request-uni@1.2.3 packages/uni
 ```
 
-改后 `pnpm -r ls --depth -1`，退出 0（仅把家目录规范化为 `~`）：
+改后 `pnpm -r ls --depth -1`，退出 0（仅把仓根绝对路径写成 `.`）：
 
 ```text
-@done-coding/request@0.0.0 ~/Documents/code/done-coding/done-coding-request (PRIVATE)
+@done-coding/request@0.0.0 . (PRIVATE)
 
-@done-coding/request-axios@1.2.3 ~/Documents/code/done-coding/done-coding-request/packages/axios
+@done-coding/request-axios@1.2.3 packages/axios
 
-@done-coding/request-base@1.2.3 ~/Documents/code/done-coding/done-coding-request/packages/base
+@done-coding/request-base@1.2.3 packages/base
 
-@done-coding/request-ofetch@1.2.3 ~/Documents/code/done-coding/done-coding-request/packages/ofetch
+@done-coding/request-ofetch@1.2.3 packages/ofetch
 
-@done-coding/request-uni@1.2.3 ~/Documents/code/done-coding/done-coding-request/packages/uni
+@done-coding/request-uni@1.2.3 packages/uni
 ```
 
 前后完整原始输出在本次执行时逐字节比较相同；四包均仍为 1.2.3，根 private 包仍为 0.0.0。

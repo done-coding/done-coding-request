@@ -3,7 +3,7 @@ id: w1r0rk
 title: W1-R 标准错误格式兼容
 modules: [request]
 created: 2026-10-28
-source: 用户任务 W1-R / 0rk5y6 / blueprint 0018ⓒ
+source: 用户任务 W1-R / 0rk5y6 / 跨仓决策 0018ⓒ
 after: ""
 ---
 
@@ -14,7 +14,7 @@ after: ""
 ## 目标与依据
 
 - 唯一需求正文：本目录 `0rk5y6-standard-error-compatibility.md`，文末修订优先。
-- 原文：`~/Documents/code/blueprint/decisions/0018-resource-spec-v0-trial.md` ⓒ，以及 `~/Documents/code/blueprint/reviews/2026-10-28-resource-spec-v0-trial.md` 错误格式、状态映射、ⓔ request 验收与文末修订。
+- 原文：跨仓的决策记录 0018 ⓒ，以及 2026-10-28 的 resource-spec v0 试验稿中的错误格式、状态映射、ⓔ request 验收与文末修订。
 - 已读跨仓路线，未找到 W1-R 独立条目；本次用户任务直接授权实施，取代需求正文原先的只入池边界。
 - 完成标准：三个适配器透传标准错误与 beforeError 字段；legacy 恒 200 保持成功/失败语义；验收矩阵、类型、lint、文档格式、治理闸通过；更新快照并归档，显式 pathspec 提交。
 
@@ -45,7 +45,7 @@ after: ""
 
 ## 续作（2026-10-28）
 
-- 已重新读取根与治理规则、需求正文含修订、blueprint 0018 与试验稿及跨仓路线；保留此前实现，从未验证阶段继续。复核者已安装依赖，本轮没有重装或下载依赖，未修改锁文件、版本或其他仓。
+- 已重新读取根与治理规则、需求正文含修订、跨仓决策 0018 与试验稿及跨仓路线；保留此前实现，从未验证阶段继续。复核者已安装依赖，本轮没有重装或下载依赖，未修改锁文件、版本或其他仓。
 - 已补三个适配器共用的标准错误验收矩阵（`tests/standard-error-contract.ts`）：201 / Location、九种错误状态、字段四类定位、HTML / 非 JSON / 缺码包体、legacy、默认/定制解析与 beforeError 普通对象回传；另补无响应、超时、离线的传输边界测试和默认解析器边界测试。
 - 为保留试验稿要求的响应元信息，成功结果增加可选 `_response={status,statusText,headers}`，不改变 `_raw` 的既有形状；错误响应原始信息留在 cause。
 - 初轮检查发现并修复验收基础问题：ofetch 1.3.4 在导入时捕获 fetch，测试改用现有 createFetch 注入动态 fetch；旧 ofetch 测试 getter 原先误按 AxiosResponse 读取，按该包真实入参修正；MSW 未匹配请求全部模拟断连，Axios 测试关闭环境代理，避免依赖外网。
@@ -67,7 +67,7 @@ after: ""
 
 - `pnpm -r build` 退出 0，四包均输出 `✓ built` / `Done`，声明文件生成成功。随后顺序执行 `pnpm -r exec tsc --noEmit` 退出 0、无诊断输出；此前曾与构建清理并行造成声明文件暂时缺失，已用顺序执行消除此验证干扰。
 - 生成清单直接执行 Prettier 会报固定表格格式不符，且格式化后会破坏 lists 零 diff；新增项目 `.prettierignore`，只忽略 BACKLOG/SCHEDULE/ARCHIVE-DONE/DROPPED/ISSUE 五份机器生成清单，保留 dc-harness 唯一所有权。手写文档与代码仍按 Prettier 检查；本次共享配置独占为此文件，无依赖或脚本配置变化。
-- 需求 0rk5y6 已实施并通过本仓验收，无未完成需求回池；清除已完成正文、归档批次，仅保留本 PROGRESS。需求原文仍可通过 Git 历史 b4b6720 的 `docs/governance/backlog/0rk5y6-standard-error-compatibility.md` 和前述 blueprint 原文查阅。
+- 需求 0rk5y6 已实施并通过本仓验收，无未完成需求回池；清除已完成正文、归档批次，仅保留本 PROGRESS。需求原文仍可通过 Git 历史 b4b6720 的 `docs/governance/backlog/0rk5y6-standard-error-compatibility.md` 和前述跨仓原文查阅。
 - 当前归档为工作区产物；交付 sha、治理与格式最终检查将在本节登记，不把未提交状态写成已提交交付。
 - 最终 `pnpm exec prettier --check <本次 TypeScript 与 Markdown 文件>` 退出 0，原文 `All matched files use Prettier code style!`；生成清单由 `.prettierignore` 排除，再单独用 lists --check 核验。
 - `done-coding harness lists --dir docs/governance` 生成清单后，`done-coding harness lists --check --dir docs/governance` 退出 0：`✅ 清单与条目一致`；`done-coding harness check --dir docs/governance` 退出 0：`✅ 元闸 / 并行闸 / 收口形态 / 清单 全过`；`done-coding harness instructions` 退出 0：`✅ 指令预算 / 链路预算 / CLAUDE.md 兼容入口 全过`。在途为 0，本批归档目录仅有 PROGRESS.md；SCHEDULE.md 已恢复到原来的零在途内容，无最终 diff。
