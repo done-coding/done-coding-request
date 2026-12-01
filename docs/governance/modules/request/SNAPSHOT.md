@@ -125,7 +125,9 @@
 - 适配器运行时依赖：base、lodash.get、lodash.omit。
 - Axios 适配器对等依赖 axios `^1.6.7`。
 - ofetch 适配器对等依赖 ofetch `^1.3.4`。
-- uni 适配器对等依赖 @dcloudio/uni-app `^2.0.0`。
+- uni 适配器对等依赖 @dcloudio/uni-app `^2.0.2-0`。
+- 这个范围覆盖 Vue2 版 uni-app 的 2.0.2 系列（带长后缀的版本，含 alpha），npm 与 pnpm 都能直接装上；理由见 [0008](../../../decisions/0008-uni-peer-range.md)。
+- Vue3 版 uni-app（3.0.0 系列）不在对等依赖范围内。
 - 开发依赖声明：TypeScript `^5.2.2`。
 - 开发依赖声明：Vite `^5.0.10`。
 - 开发依赖声明：Vitest `^1.1.1`。

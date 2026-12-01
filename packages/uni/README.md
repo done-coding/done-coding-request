@@ -35,7 +35,8 @@
 ## 结构
 
 - 依赖 `@done-coding/request-base`、lodash.get、lodash.omit。
-- 对等依赖 @dcloudio/uni-app `^2.0.0`；运行在 uni-app 环境，使用全局 `uni`。
+- 对等依赖 @dcloudio/uni-app `^2.0.2-0`：Vue2 版 uni-app 的 2.0.2 系列（含 alpha）。
+- 运行在 uni-app 环境，使用全局 `uni`。
 - 发布 ESM（`es/`）、CJS（`lib/`）与类型声明（`types/`），无副作用。
 
 ## 运行
