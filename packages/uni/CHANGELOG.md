@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.3.3](https://github.com/done-coding/done-coding-request/compare/@done-coding/request-uni@1.3.2...@done-coding/request-uni@1.3.3) (2026-12-01)
+
+### Bug Fixes
+
+- **uni:** 对等依赖 @dcloudio/uni-app 改为 ^2.0.2-0，npm 与 pnpm 都能装上 ([#8](https://github.com/done-coding/done-coding-request/issues/8)) ([ec3d0b4](https://github.com/done-coding/done-coding-request/commit/ec3d0b47dbda7bfdb21f83b16a190a468e36542d))
+
 ## [1.3.2](https://github.com/done-coding/done-coding-request/compare/@done-coding/request-uni@1.3.1...@done-coding/request-uni@1.3.2) (2026-12-01)
 
 ### Bug Fixes
