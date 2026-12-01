@@ -1,28 +1,146 @@
-# request 领域现状
+# request 领域
 
-> 文档定位：快照 · 适用于 MODULES.md 所列 request 代码路径；核验：2026-10-29，运行时依据批次 o9pt1n（R-OPTIN），发布配置核验：2026-11-05，依据批次 o5mvzb。
+> 文档定位：快照 · 适用于 `MODULES.md` 所列 request 代码路径；写法见 `../../DEVELOPMENT.md`。
 
-## 技术快照
+## 能力
 
-公共入口为 base 的 src/index.ts 及三个适配器的 src/index.ts，适配器重导出 base，依赖单向指向 base。
-RequestResult 保留 code、data、message、\_raw，成功响应可带 `_response={status,statusText,headers}`，保留 Location 等响应元信息且不改变 \_raw 的既有形状。
-RequestFailResult 保留 code、message、isBusinessError，新增可选 httpStatus、retryable、outcome、fields、kind、requestId；业务错误可带 cause，Network 的 cause 保持必有 unknown（未传入时值为 undefined），beforeError 可读取这些字段，回传普通对象再包装后仍保留。
-非成功 HTTP 统一经 createHttpError：Axios 取 response.status/statusText/data，ofetch 取 response.status/statusText/\_data，uni 取 statusCode/data（无标准 statusText，传空字符串）。默认不调用非成功 HTTP 解析器及业务 getter，保留 1.2.3 的 Network 错误类、isBusinessError=false、HTTP code；Axios/ofetch 文案为 statusText（含空字符串），uni 为 errMsg（undefined 才用状态码字符串）。显式配置 getErrorFromResponse: getErrorFromResponse 后复用调用方 getter 取业务码和文案；error.retryable/outcome/fields 为额外信息，requestId 在根上。显式解析无法取得业务码或抛错时按 HTTP 状态兜底，文案使用 statusText 或 HTTP <status>。四包公开入口均导出标准解析器。
-kind=http 表示非成功 HTTP，business 表示成功 HTTP 下业务失败，network 表示无响应或传输失败；取得业务码时 isBusinessError=true，HTTP 兜底与网络错误为 false。无响应错误不伪造 httpStatus。保留两项与开启选项无关的 bug 修复：uni request:fail timeout 不再被覆盖为 NO_NETWORK_CODE，ofetch 已收到响应优先于 navigator 离线状态；这是相对 1.2.3 的明确例外。
-Request 合并全局与单次 uiConfig/cacheConfig，调用 issue；beforeError 可返回 reload 或新的错误与提示许可；缓存读取与写入由注入函数完成，retryable 本身不触发重试。
-测试沿用 Vitest/MSW，uni 原有集成测试使用 mock-uni-env/jsdom；共用矩阵位于 tests/standard-error-contract.ts（显式开启）与 tests/default-error-contract.ts（默认兼容）。204 项测试通过：base 2、Axios 71、ofetch 64、uni 67；旧源码 fb7514b 实跑确认默认矩阵中 66 项旧行为一致及两项已知 bug 修复差异。base 标准解析器另由 Axios 套件通过公开入口验证；四包 tsc（含 cause 必有属性结构赋值）、改动代码 ESLint 与 Lerna 四包构建通过。
+### 定位与契约
 
-发布配置采用 template-hub monorepo 碎片：Lerna independent + pnpm + conventionalCommits；排除 Markdown 和指定测试路径，workspace 排除 uni_modules。PR 合入 release 触发稳定版发布，合入 prerelease 发布 alpha；采用 Lerna 9.0.7 与 npm 11.21.1，通过 id-token: write 申请 npm OIDC，不注入 NPM_TOKEN，单入口为 .github/workflows/oidc-release.yml，publish 拆为 version 与 from-package；保留 [skip ci]、版本策略与 Git 回推。配置已合并，可信发布者已由用户登记并经预发、正式实发验证；正式发布由用户自行合入并授权。发布版本、云端 run、交付提交及本批构建测试记录见 [批次 o5mvzb](../../archive/o5mvzb-npm-oidc-publishing/PROGRESS.md)。
+- 给使用 Axios、ofetch 或 uni.request 的应用开发者提供无业务语义的请求封装：发请求、判成功、统一结果与错误。
+- 没有业务实体，没有持久状态，没有数据库。
+- 对外契约是四个包的公开入口（`packages/*/src/index.ts`）与其导出的类型声明；没有单独生成的 API 文档。
+- 三个适配器的入口重导出 base 的全部导出，再提供各自的 `createRequest`。
 
-## 业务快照
+### 创建与调用
 
-本领域提供传输无关的请求调用与返回结果，没有业务实体或持久业务状态。默认网络成功区间为 200–299，可用成功码列表或谓词覆盖。
-业务取值方法 getBusinessCode/getBusinessMsg/getBusinessData 由调用方提供；默认业务成功码列表为 [200]，可用谓词覆盖。HTTP 201 成功包体仍使用业务码 200。
-标准失败包体使用真实 HTTP 4xx/5xx，根 code 为字符串业务码，error 只承载 retryable、outcome（not_executed/unknown）和 fields；fields 的 body JSON Pointer 与 query/path/header 参数名不改写。
-恒 200 老后端继续按原业务成功条件工作，不调用非成功 HTTP 解析器。宿主负责鉴权、批准、重试及缓存策略，本包不提供业务 verdict，也不从 message 猜业务原因。
+- 适配器的 `createRequest(options)` 返回请求函数 `request(apiConfig, debug?)`，返回 `Promise<RequestResult>`，数据类型用泛型指定。
+- base 的 `createRequest(options)` 返回 `Request` 实例，请求方法是实例的 `request`；`options.issue` 必填，负责真正发请求。
+- `basePath`、`timeout` 必填，没有默认值。
+- 单次请求的配置原样交给传输层；单次传 `timeout` 时覆盖全局。
+- 三个业务取值方法 `getBusinessCode`、`getBusinessMsg`、`getBusinessData` 由调用方提供。
+- 取值方法的入参：Axios 是 `AxiosResponse`，ofetch 是响应包体，uni 是含 `data` 的响应对象。
+- Axios 适配器必须传 `axios`（AxiosStatic，内部调用 `axios.create` 与 `axios.isAxiosError`），可用 `instanceCreateConfig` 传给 `axios.create`。
+- ofetch 适配器必须传 `Fetch`（`$Fetch`，从外部传入以兼容 nuxt），可用 `instanceCreateConfig` 传给 `Fetch.create`。
+- uni 适配器用全局 `uni.request`；`url` 以 `http` 或 `https` 开头时原样使用，否则拼在 `basePath` 后。
+- `beforeRequest` 只有一个，默认原样返回配置；没有拦截器链。
+- `beforeRequest` 抛出的非本库错误包成 `REQUEST_ERROR` 网络错误；抛出本库错误时原样拒绝。
 
-## UX 快照
+### 成功判定与成功结果
 
-无产品 UI 面。开发者以 createRequest 创建函数，用泛型指定数据类型并消费 Promise。
-可选 showToast 由应用注入，uiConfig.errorToast 控制提示；beforeError 可改变最终提示或重新请求。debug 参数输出阶段日志，详细枚举与格式见 base/src/debug.ts。
-四包 README 已说明默认兼容行为、显式开启标准解析的一行配置、已知 bug 修复差异、错误字段与各传输响应来源；细节以导出类型和源码为准。测试覆盖本机模拟传输，不代替真实网关、设备或跨仓宿主联调。
+- 网络成功默认是 HTTP 200–299；`isSuccessNetworkCode` 优先于 `networkSuccessCodeList`。
+- 业务成功默认看业务码是否在 `[200]` 中；`isSuccessBusinessCode(code, res)` 优先于 `businessSuccessCodeList`。
+- 业务码类型是 number 或 string。
+- 成功判定只看业务码，HTTP 201 包体的业务码为 200 时成功。
+- 恒返回 HTTP 200 的后端照旧按业务码判定成败，不调用 `getErrorFromResponse`。
+- 成功结果 `RequestResult` 含 `code`、`data`、`message`、`_raw`。
+- `_raw` 是传给取值方法的那个对象：Axios 为 `AxiosResponse`，ofetch 为包体，uni 为响应对象。
+- 成功结果另带 `_response={status,statusText,headers}`，headers 保留传输库原始类型，可读 Location；见 `docs/decisions/0003-success-response-metadata.md`。
+- uni 的 `_response.statusText` 为空字符串。
+
+### 失败结果
+
+- 失败一律以 `RequestFailResultBase` 子类拒绝：`RequestFailResultNetwork`（`isBusinessError=false`）或 `RequestFailResultBusiness`（`isBusinessError=true`）。
+- 失败对象含 `code`、`message`、`isBusinessError`，可选 `httpStatus`、`retryable`、`outcome`、`fields`、`kind`、`requestId`、`cause`。
+- `kind`：`network` 为无响应或传输失败，`http` 为非成功 HTTP，`business` 为成功 HTTP 下的业务失败。
+- `RequestFailResultNetwork` 的 `cause` 是必有属性，未传入时值为 undefined；见 `docs/decisions/0004-network-error-cause-required.md`。
+- 成功 HTTP 下业务码不在成功集合内：业务错误，`kind=business`，带 `httpStatus`。
+- 成功 HTTP 下业务码为 undefined 且未判为成功，或任一取值方法抛错：`DISPATCH_RESPONSE` 网络错误。
+- 无响应：超时为 `NO_RESPONSE_TIMEOUT`，文案「请求超时」；离线为 `NO_RESPONSE_OFFLINE`，文案「网络未连接」。
+- 无响应的其余情况：Axios、ofetch 为 `NO_RESPONSE` 或 `REQUEST_ERROR`；uni 取平台错误码，取不到为 `NO_NETWORK_CODE`。
+- 无响应的错误不带 `httpStatus`，原始错误放在 `cause`。
+- uni 的 `request:fail timeout` 归为 `NO_RESPONSE_TIMEOUT`；见 `docs/decisions/0002-keep-transport-bug-fixes.md`。
+- ofetch 已收到 HTTP 响应时按响应处理，即使 `navigator.onLine=false`；见同一条决策。
+
+### 非成功 HTTP
+
+- 三个适配器都经 base 的 `createHttpError` 生成非成功 HTTP 的错误；它也导出给自定义传输用。
+- 取值来源：Axios 取 `response.status`、`statusText`、`data`；ofetch 取 `status`、`statusText`、`_data`；uni 取 `statusCode`、`data`，statusText 传空字符串。
+- 错误都带 `httpStatus`、`kind=http`，原始错误或响应放在 `cause`。
+- 包体根上有字符串 `requestId` 时取为错误的 `requestId`。
+- 默认不调用 `getErrorFromResponse`，也不调用业务取值方法；见 `docs/decisions/0001-standard-error-opt-in.md`。
+- 默认结果：网络错误，`code` 为 HTTP 状态码。
+- 默认文案：Axios、ofetch 用 statusText，空字符串也照用；uni 用 `errMsg`，为 undefined 时用状态码字符串。
+- 配置 `getErrorFromResponse: getErrorFromResponse` 即开启标准解析；四个包的入口都导出这个函数。
+- 解析器签名 `(response, getters)`：`response` 为 `{status, statusText, body}`，`getters` 的三个方法收包体，内部转成各适配器取值方法的入参。
+- 解析器返回 `{code?, message?, retryable?, outcome?, fields?}`；调用方可换成自己的解析器。
+- 标准解析器用 `getBusinessCode`、`getBusinessMsg` 读业务码与文案，从包体 `error` 读附加字段。
+- 附加字段只收合法类型：`retryable` 为布尔，`outcome` 为 `not_executed` 或 `unknown`，`fields` 为数组；元素原样保留，不改写定位。
+- 文案方法抛错时仍保留已取得的业务码。
+- 取得业务码：业务错误，`isBusinessError=true`，`kind` 仍为 `http`；业务码为 200 也拒绝。
+- 解析器返回 undefined、取不到 string 或 number 业务码、或解析器抛错：按 HTTP 状态兜底，网络错误，`code` 为 HTTP 状态码。
+- 开启后的兜底文案：解析器给的文案，否则 statusText，再否则 `HTTP <status>`。
+- 标准失败包体：真实 4xx 或 5xx 状态，根上 `code` 为字符串业务码、`message`、`data`、`requestId`，`error` 里放 `retryable`、`outcome`、`fields`。
+
+### 错误处理、提示与重发
+
+- 拒绝前先调用 `beforeError(error, {apiConfig, extendConfig})`。
+- `beforeError` 返回 `{reload: true}` 时用同一配置重新请求；没有其他自动重试，`retryable` 不触发重试。
+- `beforeError` 返回 `{newError, canShowErrorToast}` 时以 `newError` 拒绝；`canShowErrorToast` 默认 true。
+- `newError` 不是本库错误类时按 `isBusinessError` 包成业务错误或网络错误，上面的字段一并保留。
+- 没有配置 `beforeError` 时原错误照常拒绝，并允许提示。
+- `beforeError` 自身抛错：以 `DEAL_ERROR` 网络错误拒绝，并允许提示。
+- `issue` 抛出的非本库错误同样按 `isBusinessError` 包装后拒绝。
+- 提示条件：允许提示，且合并后的 `uiConfig.errorToast` 不为 false（默认 true）；此时调用 `showToast(newError.message)`。
+- 没有配置 `showToast` 时不提示；提示怎么渲染、可访问性由宿主的 `showToast` 承担。
+- 单次请求的 `uiConfig`、`cacheConfig` 浅合并覆盖全局配置。
+
+### 缓存
+
+- 缓存开启条件：合并后的 `cacheConfig.useCache` 为 true，且配置了 `cache`。
+- `cache.getKey(apiConfig)`、`cache.getCache(key)`、`cache.setCache(key, result, cacheConfig)` 都由调用方提供；没有默认键，不选存储。
+- `getCache` 返回结果时直接返回，不发请求；返回 undefined 视为无缓存。
+- `setCache` 只在请求成功后调用。
+- 三个缓存方法抛错只打印到 `console.error`，按无键、无缓存处理，不影响请求。
+
+### 调试
+
+- `request` 的第二个参数 `debug` 为 true 时，用 `console` 打印阶段日志，阶段名见 `packages/base/src/debug.ts`。
+- 目前只打印 base 里的阶段（发请求前、处理错误、重发、最终拒绝）；适配器里的网络阶段日志不打印，因为适配器读的是 `DEBUG`，base 传的是 `debug`。
+- 日志里的错误对象去掉 `cause`。
+
+### 不做什么
+
+- 不做鉴权、批准、重试策略、缓存后端、提示渲染，这些由宿主配置或承担。
+- 不给业务判定，不从 `message` 猜业务原因。
+- 没有界面。
+
+## 结构
+
+- `packages/base/`：请求执行（`main.ts`）、类型（`types.ts`）、错误类与内部错误码（`error.ts`）、非成功 HTTP 解析（`response-error.ts`）、业务分发与工具（`utils.ts`）、缓存（`cache.ts`）、调试（`debug.ts`）。
+- `packages/axios/`、`packages/ofetch/`、`packages/uni/`：各自 `src/main.ts` 把传输层接到 base；ofetch 另有 `src/types.ts` 复制了 ofetch 的选项类型。
+- 调用顺序：调用方建实例 → 合并配置并查缓存 → 适配器 `issue` 发请求 → 业务分发 → 返回结果，或经 `beforeError` 后拒绝。
+- 分工：调用方提供取值方法与回调，传输层发请求，base 负责结果分发、缓存与错误钩子。
+- 适配器只依赖 base，经包名 `@done-coding/request-base`（workspace 依赖）导入，互不导入。
+- 适配器测试解析到的是 base 的构建产物（`es/`、`lib/`），改了 base 后先构建再测。
+- 各包的 `src/__tests__/` 放本包测试；`tests/` 放三个适配器共用的错误矩阵。
+- `tests/default-error-contract.ts`：未开启标准解析时的错误矩阵。
+- `tests/standard-error-contract.ts`：开启标准解析时的错误矩阵。
+- 各包根的 `index.html` 是本地调试宿主（`pnpm -F <包名> serve`，uni 不支持），不随包发布。
+- 构建：Vite 产出 ESM（`es/`）与 CJS（`lib/`），vite-plugin-dts 合并产出类型（`types/`）。
+- 发布内容只有 `es`、`lib`、`types`；`sideEffects` 为 `[]`。
+- base 运行时依赖：lodash.assign、lodash.curry、lodash.omit。
+- 适配器运行时依赖：base、lodash.get、lodash.omit。
+- Axios 适配器对等依赖 axios `^1.6.7`。
+- ofetch 适配器对等依赖 ofetch `^1.3.4`。
+- uni 适配器对等依赖 @dcloudio/uni-app `^2.0.0`。
+- 开发依赖声明：TypeScript `^5.2.2`。
+- 开发依赖声明：Vite `^5.0.10`。
+- 开发依赖声明：Vitest `^1.1.1`。
+- 开发依赖声明：vite-plugin-dts `^3.7.0`。
+- 版本管理：Lerna `9.0.7`，independent 模式，pnpm workspace；workspace 排除 `uni_modules`。
+
+## 运行
+
+- 验证：`pnpm test`（四个包的测试都跑，需先有 base 的构建产物）。
+- 测试用 Vitest；Axios、ofetch 用 MSW 模拟服务；uni 用 mock-uni-env 与 jsdom 模拟 `uni.request`。
+- 测试只用本机模拟传输，不连真实网关、设备或宿主应用。
+- base 的标准解析器另由 Axios 套件经公开入口测试（`packages/axios/src/__tests__/response-parser.spec.ts`）。
+- 发布：`.github/workflows/oidc-release.yml`，PR 合入 `prerelease` 发 alpha，合入 `release` 发 latest；正式发布由维护者合入 `release` 触发。
+- 发布工作流用 Node 22。
+- 发布工作流用 pnpm `10.33.0`。
+- 发布工作流把 npm 升到 `11.21.1`，以 `id-token: write` 走 npm 可信发布，不用 NPM_TOKEN；见 `docs/decisions/0005-npm-oidc-trusted-publishing.md`。
+- 四个包已在 npm 登记这个工作流文件为可信发布者，改文件名要同步改 npm 上每个包的配置。
+- 发布先 `lerna version` 再 `lerna publish from-package`；见 `docs/decisions/0006-lerna-version-then-publish-from-package.md`。
+- 版本号按 conventional commits 计算；只改 Markdown 或测试文件不触发版本变更。
+- 发布提交带 `[skip ci]`；发布后推送目标分支与标签。
+- 合入 `release` 后 master 快进到 release，prerelease 强制重置到 master。

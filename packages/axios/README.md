@@ -1,179 +1,146 @@
 # @done-coding/request-axios
 
-`@done-coding/request-axios` 是基于 [@done-coding/request-base](../base/README.md) 的 axios 请求封装，提供了统一的请求处理流程和错误处理机制。
+基于 [@done-coding/request-base](../base/README.md) 的 axios 请求封装：统一请求流程、成功结果与错误结构。
 
-## 安装
+## 能力
+
+- 同一套流程：成功判定、结果结构、错误结构与另外两个适配器一致。
+- 只有业务成功才 resolve，结果结构固定为 `code`、`data`、`message`、`_raw`（即 `AxiosResponse`），另带 HTTP 元信息 `_response`。
+- 失败统一 reject 为本库的错误类，带错误码、文案、是否业务错误与错误类别 `kind`。
+- 非成功 HTTP 可按标准失败包体解析，默认关闭，配置一行开启。
+- `beforeError` 可改写错误、决定是否提示，或返回 `{ reload: true }` 重新请求；没有其他自动重试。
+- 缓存由调用方注入读写方法。
+- `request(apiConfig, true)` 打印请求前、错误处理、重发等阶段的日志。
+- 重导出 `@done-coding/request-base` 的全部导出（错误类、`InnerErrorCode`、`getErrorFromResponse` 等）。
+
+### 接口
+
+- `createRequest<S>(options)`：返回请求函数 `request(apiConfig, debug?)`；`S` 是响应包体类型，`apiConfig` 是 axios 请求配置。
+
+### 配置项
+
+- `basePath`、`timeout`（必填）：根路径与超时毫秒数；单次请求的 `timeout` 可覆盖。
+- `axios`（必填）：axios 本身（AxiosStatic），不是 `axios.create()` 得到的实例。
+- `getBusinessCode`、`getBusinessMsg`、`getBusinessData`（必填）：从 `AxiosResponse` 取业务码、文案、数据。
+- `instanceCreateConfig`：传给 `axios.create` 的其余选项（`baseURL`、`timeout`、`validateStatus` 由本包设置）。
+- `businessSuccessCodeList`：业务成功码列表，默认 `[200]`；`isSuccessBusinessCode(code, res)` 优先。
+- `networkSuccessCodeList`：网络成功状态码列表，默认 200–299；`isSuccessNetworkCode(code)` 优先。
+- `beforeRequest(config)`：发请求前改写配置。
+- `beforeError(error, { apiConfig, extendConfig })`：reject 前的错误处理。
+- `getErrorFromResponse`：非成功 HTTP 的解析器，默认不配置。
+- `showToast(message)`：错误提示函数，不配置则不提示；`uiConfig.errorToast` 控制是否提示，默认 true。
+- `cacheConfig.useCache` 与 `cache`（`getKey`、`getCache`、`setCache`）：缓存开关与读写方法。
+
+参数、默认值、错误字段与边界情况的完整说明见仓库内的 [request 领域现状](../../docs/governance/modules/request/SNAPSHOT.md)。
+
+## 结构
+
+- 依赖 `@done-coding/request-base`、lodash.get、lodash.omit。
+- 对等依赖 axios `^1.6.7`。
+- 发布 ESM（`es/`）、CJS（`lib/`）与类型声明（`types/`），无副作用。
+
+## 运行
+
+### 安装
 
 ```bash
-# 使用 npm
-npm install @done-coding/request-axios axios
-
-# 使用 yarn
-yarn add @done-coding/request-axios axios
-
-# 使用 pnpm
 pnpm add @done-coding/request-axios axios
 ```
 
-> 注意：如果项目中已经安装了 `axios`，可以跳过安装 `axios` 依赖。
+项目里已有 axios 时只装本包。
 
-## 使用方法
-
-### 基础配置
-
-```typescript
-import axios from "axios";
-import { createRequest } from "@done-coding/request-axios";
-
-// 创建请求实例
-const request = createRequest({
-  basePath: "https://api.example.com",
-  timeout: 5000,
-  // 必须传入 axios 实例
-  axios,
-  // 业务数据处理函数
-  getBusinessCode: (res) => res.data.code,
-  getBusinessMsg: (res) => res.data.message,
-  getBusinessData: (res) => res.data.data,
-  // 业务成功状态码列表
-  businessSuccessCodeList: [200],
-  // 请求拦截器
-  beforeRequest: (config) => {
-    // 可以修改请求配置
-    return config;
-  },
-  // 错误处理
-  beforeError: (error, { apiConfig, extendConfig }) => {
-    if (error.isBusinessError) {
-      return {
-        newError: error,
-        canShowErrorToast: true,
-      };
-    }
-    return {
-      newError: error,
-      canShowErrorToast: true,
-    };
-  },
-});
-
-// 发起请求
-const response = await request({
-  url: "/api/data",
-  method: "GET",
-  params: { id: 1 },
-});
-```
-
-### 高级配置
-
-```typescript
-import axios from "axios";
-import { createRequest } from "@done-coding/request-axios";
-
-// 创建 axios 实例
-const axiosInstance = axios.create({
-  baseURL: "https://api.example.com",
-  timeout: 5000,
-  headers: {
-    "Content-Type": "application/json",
-  },
-});
-
-// 创建请求实例
-const request = createRequest({
-  basePath: "https://api.example.com",
-  timeout: 5000,
-  // 必须传入 axios 实例
-  axios: axiosInstance,
-  // 实例创建选项
-  instanceCreateConfig: {
-    // 可以传入 axios.create 的配置项
-    headers: {
-      Authorization: "Bearer token",
-    },
-  },
-  // 业务数据处理函数
-  getBusinessCode: (res) => res.data.code,
-  getBusinessMsg: (res) => res.data.message,
-  getBusinessData: (res) => res.data.data,
-  // 业务成功状态码列表
-  businessSuccessCodeList: [200],
-  // 网络成功状态码列表
-  networkSuccessCodeList: [200, 201, 202],
-  // 请求拦截器
-  beforeRequest: (config) => {
-    // 可以修改请求配置
-    return config;
-  },
-  // 错误处理
-  beforeError: (error, { apiConfig, extendConfig }) => {
-    if (error.isBusinessError) {
-      return {
-        newError: error,
-        canShowErrorToast: true,
-      };
-    }
-    return {
-      newError: error,
-      canShowErrorToast: true,
-    };
-  },
-  // 错误提示
-  showToast: (message) => {
-    console.error(message);
-  },
-  // UI配置
-  uiConfig: {
-    errorToast: true,
-  },
-  // 缓存配置
-  cacheConfig: {
-    useCache: true,
-  },
-  // 缓存选项配置
-  cache: {
-    getKey: (config) => `${config.url}-${JSON.stringify(config.params)}`,
-    setCache: async (key, data, config) => {
-      // 实现缓存存储逻辑
-      // data: 请求结果
-      // config: 缓存配置
-    },
-    getCache: async (key) => {
-      // 实现缓存获取逻辑
-      return undefined;
-    },
-  },
-});
-
-// 发起请求
-const response = await request({
-  url: "/api/data",
-  method: "GET",
-  params: { id: 1 },
-  // 请求级别缓存配置
-  cacheConfig: {
-    useCache: true,
-  },
-});
-```
-
-## 标准错误与兼容配置
-
-**默认关闭标准错误解析，保留 1.2.3 的非成功 HTTP 行为**：不调用业务 getter，返回 `RequestFailResultNetwork`，`isBusinessError=false`，`code` 为 HTTP 状态码。Axios / ofetch 的 `message` 保留 `statusText`（包括空字符串，不补 `HTTP <status>`）；uni 保留 `errMsg`，仅在其为 `undefined` 时使用状态码字符串。新增的 `httpStatus`、`kind` 等是附加信息。2xx 的成功与业务失败判定不变。
-
-需要标准解析时，从当前包导入 `getErrorFromResponse`，在已有配置中加一行 `getErrorFromResponse: getErrorFromResponse`（也可用同名属性简写）：
+### 基础用法
 
 ```ts
-import { getErrorFromResponse } from "@done-coding/request-axios";
+import axios from "axios";
+import { createRequest } from "@done-coding/request-axios";
 
-const options = {
-  // ...原有配置（业务 getter 等）
-  getErrorFromResponse: getErrorFromResponse,
-};
+const request = createRequest<{ code: number; message: string; data: any }>({
+  basePath: "https://api.example.com",
+  timeout: 5000,
+  // 传入 axios 本身（AxiosStatic），不要传 axios.create() 得到的实例
+  axios,
+  // 取值方法收到的是 AxiosResponse
+  getBusinessCode: (res) => res.data.code,
+  getBusinessMsg: (res) => res.data.message,
+  getBusinessData: (res) => res.data.data,
+});
+
+const result = await request<{ id: number }>({
+  url: "/api/data",
+  method: "GET",
+  params: { id: 1 },
+});
 ```
 
-显式开启后，非成功 HTTP 才使用 `getBusinessCode` / `getBusinessMsg` 读取包体业务码、文案；`error.retryable`、`error.outcome`（`not_executed` / `unknown`）、`error.fields` 原样保留合法类型。标准失败包体示例：
+### 完整配置
+
+```ts
+import axios from "axios";
+import { createRequest } from "@done-coding/request-axios";
+
+const request = createRequest<{ code: number; message: string; data: any }>({
+  basePath: "https://api.example.com",
+  timeout: 5000,
+  axios,
+  // 传给 axios.create 的其余选项（baseURL、timeout、validateStatus 由本包设置）
+  instanceCreateConfig: {
+    headers: { Authorization: "Bearer token" },
+  },
+  getBusinessCode: (res) => res.data.code,
+  getBusinessMsg: (res) => res.data.message,
+  getBusinessData: (res) => res.data.data,
+  businessSuccessCodeList: [200],
+  networkSuccessCodeList: [200, 201, 202],
+  beforeRequest: (config) => config,
+  beforeError: (error) => {
+    if (error.code === 401) {
+      // 例如刷新登录后返回 { reload: true } 重发
+    }
+    return { newError: error, canShowErrorToast: true };
+  },
+  showToast: (message) => console.error(message),
+  uiConfig: { errorToast: true },
+  cacheConfig: { useCache: false },
+  cache: {
+    getKey: (config) => `${config.url}-${JSON.stringify(config.params)}`,
+    setCache: async (key, data) => {
+      console.log(key, data);
+    },
+    getCache: async () => undefined,
+  },
+});
+
+await request({
+  url: "/api/data",
+  method: "GET",
+  params: { id: 1 },
+  cacheConfig: { useCache: true },
+  uiConfig: { errorToast: false },
+});
+```
+
+### 开启标准错误解析
+
+```ts
+import axios from "axios";
+import {
+  createRequest,
+  getErrorFromResponse,
+} from "@done-coding/request-axios";
+
+createRequest<{ code: number; message: string; data: any }>({
+  basePath: "https://api.example.com",
+  timeout: 5000,
+  axios,
+  getBusinessCode: (res) => res.data.code,
+  getBusinessMsg: (res) => res.data.message,
+  getBusinessData: (res) => res.data.data,
+  getErrorFromResponse: getErrorFromResponse,
+});
+```
+
+开启后，非成功 HTTP 的包体按下面的形状读取，`error` 里的字段原样带到错误对象上：
 
 ```json
 {
@@ -185,57 +152,6 @@ const options = {
 }
 ```
 
-可选的 `getErrorFromResponse(response, getters)` 仅处理非成功 HTTP：`response` 为 `{ status, statusText, body }`；三个 `getters` 接收包体，并自动适配到现有业务 getter 的入参。标准实现作为同名函数导出，必须传入配置才生效。特殊包体可覆盖此配置，通过 `getters.getBusinessCode(body)`、`getters.getBusinessMsg(body)`、`getters.getBusinessData(body)` 复用取值方法，返回 `{ code?, message?, retryable?, outcome?, fields? }`。显式配置的解析器返回 `undefined`、业务码缺失或抛错时按 HTTP 状态码兜底；此时文案缺失使用 `statusText` 或 `HTTP <status>`（uni 没有标准 statusText）。
-
-`beforeError` 与最终错误都可读取 `httpStatus`、`retryable`、`outcome`、`fields`、`requestId`、`cause` 和 `kind`：`http` 为非成功 HTTP，`business` 为成功 HTTP 下业务失败，`network` 为无响应或传输失败。`code` 仍是业务码或兜底码，`message` 仍是提示文案；取得业务码时 `isBusinessError=true`，HTTP 兜底与网络错误为 `false`。不要仅凭 `isBusinessError=false` 判断断网，应查看 `kind`。
-
-HTTP 200 的旧后端继续只按已有 `businessSuccessCodeList` / `isSuccessBusinessCode` 判断成功，不调用新解析器；成功 HTTP 默认包含整个 2xx 区间，201 的成功包体业务码仍为 200。成功结果的可选 `_response` 保留 `{ status, statusText, headers }`（含 Location 等响应头），`_raw` 保持原形状；无响应错误不伪造 `httpStatus`。`retryable` 不会触发自动重试。
-
-Axios 从 `response.status` / `statusText` / `data` 取得失败响应；现有业务 getter 仍接收 `AxiosResponse`。
-
-## 特性
-
-- 🔄 **统一的请求处理流程**：基于 base 包的统一请求处理流程
-- 📦 **统一的数据结构**：所有请求响应都会被统一处理，确保进入 then 的数据结构一致
-- ✅ **自动的状态码处理**：自动处理业务状态码，只有在成功状态下才会进入 then
-- 🛡️ **统一的错误处理**：所有错误都会被统一捕获和处理，进入 catch 的错误都是经过处理的
-- 🔍 **可预测的结果**：保证请求结果的可预测性，减少重复的状态码判断
-- 🔄 **请求重试机制**：支持请求失败后的自动重试
-- 🧠 **缓存支持**：内置缓存机制，支持自定义缓存策略
-- 🐛 **调试支持**：内置调试功能，支持详细的请求生命周期日志
-
-## 开发
-
-```bash
-# 安装依赖
-pnpm install
-
-# 开发模式运行
-pnpm dev
-
-# 构建
-pnpm build
-
-# 测试
-pnpm test
-```
-
-## 许可证
+### 许可证
 
 MIT
-
-<!-- repo-map:start -->
-
-## 目录导航（自动维护，勿手改段内 — 由项目初始化脚本重跑刷新）
-
-- `src/`：源码
-  - `__tests__/`：单元测试（MSW / Vitest）
-- `package.json`：公开出口、依赖与包脚本
-- `vite.config.ts`：ESM / CJS / 声明构建与 Vitest 配置
-- `tsconfig.json`：TypeScript 配置
-- `index.html`：本地调试宿主
-
-> 用途：供协作者/AI 按图定位，免遍历目录树。结构变更后重跑初始化刷新。
-> （模块根的本段展开该模块**内部**结构；深层大目录 ≥8 项或继续分叉则嵌套列出，叶子小目录不展。）
-
-<!-- repo-map:end -->

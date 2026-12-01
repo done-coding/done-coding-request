@@ -7,7 +7,7 @@
 | 入口                                            | 职责                          |
 | ----------------------------------------------- | ----------------------------- |
 | [MODULES.md](MODULES.md)                        | 物理代码单元到领域的映射      |
-| [SNAPSHOT.md](SNAPSHOT.md)                      | 领域组合、依赖和全局技术基线  |
+| [SNAPSHOT.md](SNAPSHOT.md)                      | 指向根 README 与各领域快照    |
 | [AGENTS.md](AGENTS.md)                          | 维护治理文档时的规则          |
 | [PROGRESS.md](PROGRESS.md)                      | 本次初始化的活进度与验证边界  |
 | [BACKLOG.md](BACKLOG.md) / backlog/             | 需求池清单 / 唯一正文         |
@@ -15,7 +15,7 @@
 | [ARCHIVE-DONE.md](ARCHIVE-DONE.md) / archive/   | 已交付批次清单 / 仅留进度     |
 | [DROPPED.md](DROPPED.md) / dropped/             | 作废或合并条目的理由与指针    |
 | [ISSUE.md](ISSUE.md) / issue/                   | 外部仓未分诊的现象报告        |
-| [request 领域快照](modules/request/SNAPSHOT.md) | 该领域的当前能力与技术细节    |
+| [request 领域快照](modules/request/SNAPSHOT.md) | 该领域的能力、结构与运行      |
 
 ## 外部反馈
 

@@ -54,7 +54,7 @@ Error: failed to initialize in-process app-server client: Operation not permitte
 
 ## 提交文件组（均无 sha）
 
-ⓐ 规则与快照：AGENTS.md、CLAUDE.md、.gitignore、README.md、packages/base/README.md、packages/axios/README.md、packages/ofetch/README.md、packages/uni/README.md、docs/BUSINESS_SNAPSHOT.md、docs/TECH_SNAPSHOT.md、docs/UX_SNAPSHOT.md。根开发流程短入口依赖下一组的 DEVELOPMENT.md。
+ⓐ 规则与快照：AGENTS.md、CLAUDE.md、.gitignore、README.md、packages/base/README.md、packages/axios/README.md、packages/ofetch/README.md、packages/uni/README.md、docs/ 下的业务、技术、UX 三份项目级快照（后已并入现状文档并删除）。根开发流程短入口依赖下一组的 DEVELOPMENT.md。
 ⓑ 治理：docs/governance/ 下除 backlog/ 池正文与 BACKLOG.md 外的文件；先对空池运行 lists 得到这一组的 BACKLOG.md，再独立暂存提交。当前根 PROGRESS 记录本次受阻初始化，不假造已交付归档或 sha。
 ⓒ 入池：docs/governance/backlog/0rk5y6-standard-error-compatibility.md 与其重生成的 BACKLOG.md。
 

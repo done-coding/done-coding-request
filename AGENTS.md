@@ -1,5 +1,3 @@
-<!-- repo-setup:v3 -->
-
 # AI 指令 — done-coding-request
 
 ## 定位
@@ -21,7 +19,7 @@
 
 ## 目录导航
 
-根与各包 `README.md` 的 `repo-map` 段是目录导航，定位代码时先读它。
+根 `README.md` 与领域快照的「结构」一节是目录导航，定位代码时先读它。
 
 ---
 
@@ -37,4 +35,4 @@
 
 ## 开发流程
 
-领域划分与批次用法见 `docs/governance/DEVELOPMENT.md`；开批次或改治理目录下的文件时读它。
+现状写在 `README.md`（整个仓）和 `docs/governance/modules/<领域>/SNAPSHOT.md`（各领域）；改动让其中的事实不再成立时，同一次提交里更新。写法、文档落点、领域划分与批次用法见 `docs/governance/DEVELOPMENT.md`，动这些文档或开批次前读它。
